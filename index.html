@@ -55,7 +55,7 @@ input::placeholder{color:var(--soft);opacity:.55}
 .logo p{font-family:var(--serif);font-size:19px;line-height:1.1}
 .logo small{display:block;font-family:var(--sans);color:var(--soft);font-size:13px}
 .mark{position:relative;display:block;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#FBEFCF;flex:none}
-.mark img{position:absolute;width:170%;max-width:none;left:-35%;top:-16.6%;height:auto}
+.mark img{display:block;width:100%;height:100%;object-fit:cover}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .reset{background:none;border:1px solid var(--rule);border-radius:99px;padding:8px 14px;font-size:13px;color:var(--soft);cursor:pointer;transition-property:background-color,color,border-color;transition-duration:150ms}
 .reset:hover{background:var(--paper);color:var(--ink)}
@@ -281,7 +281,8 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
       <div>
         <div class="row"><span>Gasolina<small>preço do litro</small></span><div class="money"><span>R$</span><input id="gas" inputmode="decimal" aria-label="Preço da gasolina"></div></div>
         <div class="row"><span>Consumo<small>quilômetros por litro</small></span><div class="money"><input id="kml" inputmode="decimal" aria-label="Consumo em km por litro"><span>km/L</span></div></div>
-        <div class="row"><span>Manutenção e desgaste<small>óleo, pneus, revisão, peças e o que não se vê, por km</small></span><div class="money"><span>R$</span><input id="manut" inputmode="decimal" aria-label="Manutenção por km"></div></div>
+        <div class="row"><span>Manutenção e desgaste<small>óleo, pneus, relação, freios, revisões, por km rodado</small></span><div class="money"><span>R$</span><input id="manut" inputmode="decimal" aria-label="Manutenção por km"></div></div>
+        <div class="msg" id="manutRef" style="display:grid;gap:8px"><span id="manutRefTxt"></span><button class="btn sm" type="button" id="useManut">Usar R$ 0,18 por km</button></div>
         <div class="row" id="rowDias"><span>Dias de carro alugado no mês</span><div class="stepper"><button type="button" data-step="-1" aria-label="Menos um dia">−</button><input id="dias" inputmode="numeric" aria-label="Dias de carro alugado"><button type="button" data-step="1" aria-label="Mais um dia">+</button></div></div>
         <div class="row" id="rowDiaria"><span>Diária do carro</span><div class="money"><span>R$</span><input id="diaria" inputmode="decimal" aria-label="Diária do carro"></div></div>
       </div>
@@ -506,6 +507,9 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
   function renderCustos(){
     var c=calc();
     $('rowDias').hidden=$('rowDiaria').hidden=st.veic!=='alugado';
+    $('manutRef').hidden=st.veic==='alugado';
+    $('manutRefTxt').innerHTML=st.veic==='moto'?'<b>Referência para moto 125 a 160 cc: cerca de R$ 0,18 por km.</b> Soma revisões de fábrica (de R$ 0,11 a R$ 0,14 por km nas tabelas das marcas) mais pneus, kit de relação e pastilhas (cerca de R$ 0,05 por km). Se a sua moto é mais velha ou grande, ou você roda em rua ruim, use um valor maior.':'<b>Carro:</b> some o que gasta por ano em revisão, pneus, óleo e freios e divida pelos km rodados no ano. Carro popular costuma custar bem mais por km que moto. O valor de R$ 0,18 é de moto e serve só como ponto de partida mínimo.';
+    $('useManut').hidden=false;
     $('resTxt').textContent=st.res+'%';
     $('payTxt').innerHTML=c.ready?'Isso dá <b>'+fmt(c.hrs)+' horas</b> de trabalho por mês. Cada hora sua vale <b>'+brl2(c.hora)+'</b>: '+brl2(c.payH)+' para você e '+brl2(c.fixH)+' para as contas fixas.':'Preencha quanto quer ganhar e as horas por semana para ver quanto vale a sua hora.';
     $('roadTxt').innerHTML=c.cpk>0?'Cada km custa <b>'+brl2(c.cpk)+'</b>'+(st.kml>0?' ('+brl2(st.gas/st.kml)+' de combustível e '+brl2(st.manut)+' de desgaste)':'')+(c.alug?'. O aluguel de '+brl(c.alug)+' entra nas contas fixas.':'.'):'Preencha gasolina, consumo e desgaste para saber quanto custa cada km.';
@@ -698,10 +702,10 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
   var OF=[['oQty','qty'],['oMes','mes'],['oPreco','preco'],['oHoras','horas'],['oKm','km'],['oTr','tr'],['oComida','comida'],['oOutros','outros'],['oHotel','hotel']];
   function oFill(){OF.forEach(function(p){$(p[0]).value=fz(o[p[1]]);});}
   function oOpts(){
-    var h='';st.svc.forEach(function(s,k){if(!s.ad)h+='<option value="'+k+'">'+esc(s.n||'Serviço')+'</option>';});
+    var h='';st.svc.forEach(function(s,k){h+='<option value="'+k+'">'+esc(s.n||'Serviço')+(s.ad?' (adicional)':'')+'</option>';});
     h+='<option value="-1">Outra situação</option>';
     $('oSvc').innerHTML=h;
-    if(o.i<0||o.i>=st.svc.length||st.svc[o.i].ad)o.i=-1;
+    if(o.i<0||o.i>=st.svc.length)o.i=-1;
     $('oSvc').value=String(o.i);
   }
   function oUnit(q){
@@ -768,6 +772,7 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
   $('metaTop').oninput=function(){st.pay=num(this.value);update();};
   $('cPayW').oninput=function(){st.pay=Math.round(num(this.value)*WEEKS*100)/100;update();};
   $('metaTopW').oninput=function(){st.pay=Math.round(num(this.value)*WEEKS*100)/100;update();};
+  $('useManut').onclick=function(){st.manut=0.18;$('manut').value='0,18';update();};
   $('dias').oninput=function(){st.dias=Math.floor(num(this.value));update();};
   $('res').oninput=function(){st.res=+$('res').value;update();};
   $('kmCli').oninput=function(){st.km=+$('kmCli').value;renderCobrar();save();};
@@ -796,7 +801,7 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
   OF.forEach(function(p){$(p[0]).oninput=function(){o[p[1]]=num(this.value);oRes();oSave();};});
   $('oSvc').onchange=function(){
     o.i=+this.value;var s=st.svc[o.i];
-    if(s){o.preco=s.p;o.horas=s.h;o.km=s.km;o.tr=s.tr;o.comida=s.g;o.fica=/pernoite/i.test(s.n);}
+    if(s){o.preco=s.p;o.horas=s.h;o.km=s.ad?0:s.km;o.tr=s.ad?0:s.tr;o.comida=s.g;o.fica=/pernoite/i.test(s.n);}
     oFill();oRes();oSave();
   };
   [].forEach.call(document.querySelectorAll('#oDes .pill'),function(b){b.onclick=function(){o.fica=b.dataset.d==='fica';oRes();oSave();};});
