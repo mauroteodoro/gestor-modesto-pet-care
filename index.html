@@ -314,6 +314,16 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
       <p class="lead">Cadastre cada coisa que você faz: quanto tempo leva, quanto você roda e o que gasta. O preço certo sai daí e dos seus custos.</p>
       <div class="chips-add" id="svcSug" aria-label="Atalhos de serviços"></div>
     </div>
+    <div class="panel" id="cliPanel">
+      <h2>Quanto você roda por atendimento</h2>
+      <p class="lead">Cada cliente mora num endereço, então use uma média. Liste os clientes de costume e a distância só de ida, da sua casa até lá. O app calcula a média de ida e volta.</p>
+      <div id="cliList"></div>
+      <button class="add" type="button" id="addCli">Adicionar cliente</button>
+      <div class="row"><span>Tempo médio de ida e volta<small>no caminho, em minutos (opcional)</small></span><div class="money"><input id="cliMin" inputmode="decimal" aria-label="Minutos de ida e volta"><span>min</span></div></div>
+      <p class="callout" id="cliTxt"></p>
+      <button class="btn" type="button" id="useKm">Usar nos meus serviços</button>
+      <p class="src" id="useKmMsg" aria-live="polite"></p>
+    </div>
     <div id="svcList" style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px"></div>
     <p class="msg" id="svcEmpty">Nenhum serviço ainda. Toque em um atalho acima ou em "Adicionar serviço".</p>
     <button class="add" type="button" id="addSvc">Adicionar serviço</button>
@@ -424,6 +434,7 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
         <div class="fact"><b class="num" id="fH">0 h</b><span id="fHs">de trabalho, com trânsito</span></div>
         <div class="fact"><b class="num" id="fPh">R$ 0</b><span>ganhos por hora</span></div>
       </div>
+      <p class="src" id="rKm"></p>
       <div class="tip" id="rTip"></div>
     </div>
   </section>
@@ -452,7 +463,7 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
   var SVCSUG=[['Visita',false],['Pernoite',false],['Passeio',false],['Aplicação de medicamento',true],['Pet extra',true]];
   var st,o;
 
-  function fresh(){return{svc:[],fix:[],veic:'moto',gas:0,kml:0,manut:0,diaria:0,dias:0,res:0,taxa:0,pay:0,hrsW:0,incl:0,km:10,mode:'sug'};}
+  function fresh(){return{svc:[],fix:[],veic:'moto',gas:0,kml:0,manut:0,diaria:0,dias:0,res:0,taxa:0,pay:0,hrsW:0,incl:0,km:10,mode:'sug',cli:[],cliMin:0};}
   function newSvc(n,ad){return {n:n,d:'',h:0,km:ad?0:0,tr:0,g:0,q:0,p:0,ad:!!ad};}
   function restore(){
     try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.svc)&&Array.isArray(s.fix)){var d=fresh();for(var k in d)if(s[k]===undefined)s[k]=d[k];return s;}}catch(e){}
@@ -530,7 +541,7 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
         '<span class="src sug"></span>'+
         '<label class="switch"><input type="checkbox" class="ad"> É adicional: feito junto de outro atendimento, sem deslocamento</label>'+
         '<div class="grid2">'+fld('Horas de trabalho','h','','h','tempo com o pet, sem o caminho')+fld('Gastos por vez','g','R$','','comida, material etc.')+
-        fld('Km ida e volta','km','','km','da sua casa até o cliente','noad')+fld('Trânsito','tr','','min','tempo de ida e volta','noad')+
+        fld('Km ida e volta','km','','km','média até seus clientes','noad')+fld('Trânsito','tr','','min','tempo de ida e volta','noad')+
         fld('Preço que cobra hoje','p','R$','','opcional, para comparar','span2')+'</div>'+
         '<button class="rm" type="button">Remover serviço</button>';
       [].forEach.call(it.querySelectorAll('[data-k]'),function(inp){
@@ -658,6 +669,8 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
     $('fAt').textContent=t.at;
     $('fH').textContent=Math.round(t.hT)+' h';$('fHs').textContent='de '+fmt(c.hrs)+' h planejadas, com trânsito';
     $('fPh').textContent=t.hT>0?brl(luc/t.hT):'R$ 0';
+    var kmM=0;st.svc.forEach(function(s){if(!s.ad)kmM+=s.q*s.km;});
+    $('rKm').innerHTML=kmM>0?'Você roda cerca de <b>'+fmt(Math.round(kmM))+' km por mês</b> ('+fmt(Math.round(kmM/WEEKS))+' km por semana) e gasta '+brl(t.road)+' com isso.':'Informe o km dos serviços (aba Serviços) para ver quanto você roda no mês.';
     var tip=$('rTip');tip.className='tip';
     if(t.fat<=0){tip.hidden=true;}
     else{
@@ -683,6 +696,25 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
     });
     var have=st.fix.map(function(f){return f[0];});
     $('fixSug').innerHTML=FIXSUG.filter(function(n){return have.indexOf(n)<0;}).map(function(n){return '<button type="button" data-fs="'+esc(n)+'">+ '+esc(n)+'</button>';}).join('');
+  }
+  function cliAvg(){var l=st.cli.filter(function(c){return +c[1]>0;});return l.length?2*l.reduce(function(a,c){return a+(+c[1]);},0)/l.length:0;}
+  function drawCli(){
+    var box=$('cliList');box.innerHTML='';
+    st.cli.forEach(function(f,idx){
+      var row=document.createElement('div');row.className='row';
+      var nm=document.createElement('input');nm.className='cost-name';nm.value=f[0];nm.placeholder='Cliente ou bairro';nm.setAttribute('aria-label','Cliente ou bairro');nm.oninput=function(){f[0]=nm.value;save();};
+      var right=document.createElement('div');right.style.cssText='display:flex;align-items:center;gap:4px;flex:none';
+      var m=document.createElement('div');m.className='money';m.innerHTML='<input inputmode="decimal" placeholder="0" aria-label="Km só de ida"><span>km</span>';
+      var i=m.querySelector('input');i.value=fz(f[1]);i.oninput=function(){f[1]=num(i.value);update();};
+      var rm=document.createElement('button');rm.className='rmx';rm.type='button';rm.textContent='×';rm.setAttribute('aria-label','Remover cliente');rm.onclick=function(){st.cli.splice(idx,1);drawCli();update();};
+      right.appendChild(m);right.appendChild(rm);row.appendChild(nm);row.appendChild(right);box.appendChild(row);
+    });
+  }
+  function renderCli(){
+    var a=cliAvg(),n=st.cli.filter(function(c){return +c[1]>0;}).length;
+    $('cliTxt').innerHTML=a>0?'Média de <b>'+fmt(a)+' km</b> por atendimento, ida e volta (média de '+n+' cliente'+(n>1?'s':'')+'). Se um serviço roda mais ou menos que isso, ajuste o km dele depois.':'Adicione ao menos um cliente com a distância de ida. Não sabe a distância? Estime: perto 3 km, médio 8 km, longe 15 km.';
+    $('useKm').hidden=!(a>0);
+    var e=$('cliMin');if(e!==document.activeElement)e.value=fz(st.cliMin);
   }
   function drawCosts(){
     document.querySelector('input[name=veic][value='+st.veic+']').checked=true;
@@ -752,9 +784,9 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
 
   // ---------- atualizar
   function update(){
-    renderGuide();renderCustos();renderCobrar();renderResumo();refreshSvcSug();refreshMes();oOpts();oRes();save();
+    renderGuide();renderCustos();renderCli();renderCobrar();renderResumo();refreshSvcSug();refreshMes();oOpts();oRes();save();
   }
-  function drawAll(){drawSvc();drawFix();drawCosts();drawMes();oFill();update();}
+  function drawAll(){drawCli();drawSvc();drawFix();drawCosts();drawMes();oFill();update();}
 
   // ---------- eventos
   var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
@@ -780,6 +812,14 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
   [].forEach.call(document.querySelectorAll('[data-step]'),function(b){b.onclick=function(){st.dias=Math.max(0,st.dias+(+b.dataset.step));$('dias').value=st.dias>0?String(st.dias):'';update();};});
   $('addFix').onclick=function(){st.fix.push(['',0]);drawFix();update();var n=$('fixos').lastChild.querySelector('.cost-name');n.focus();};
   $('fixSug').onclick=function(e){var b=e.target.closest('[data-fs]');if(!b)return;st.fix.push([b.dataset.fs,0]);drawFix();update();var i=$('fixos').lastChild.querySelector('.money input');i.focus();};
+  $('addCli').onclick=function(){st.cli.push(['',0]);drawCli();update();$('cliList').lastChild.querySelector('.cost-name').focus();};
+  $('cliMin').oninput=function(){st.cliMin=num(this.value);update();};
+  $('useKm').onclick=function(){
+    var a=Math.round(cliAvg()*10)/10,n=0;
+    st.svc.forEach(function(s){if(!s.ad){s.km=a;if(st.cliMin>0)s.tr=st.cliMin;n++;}});
+    drawSvc();update();
+    $('useKmMsg').textContent=n?'Pronto: '+n+' serviço'+(n>1?'s':'')+' agora com '+fmt(a)+' km por atendimento.':'Cadastre os serviços abaixo e toque de novo.';
+  };
   $('addSvc').onclick=function(){addSvc('Novo serviço',false);};
   $('svcSug').onclick=function(e){var b=e.target.closest('[data-ss]');if(!b)return;var x=SVCSUG[+b.dataset.ss];addSvc(x[0],x[1]);};
   $('v-cobrar').onclick=function(e){var b=e.target.closest('[data-use]');if(!b)return;var s=st.svc[+b.dataset.use];s.p=svcCalc(s,calc()).sug;drawSvc();update();};
