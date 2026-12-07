@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Gestor de Preços Modesto Pet Care</title>
+<!--PWA-HEAD-->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<!--/PWA-HEAD-->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Modesto">
+<meta name="theme-color" content="#ECEEEA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161A17" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#ECEEEA; --paper:#FAFAF7; --ink:#1F2421; --soft:#5D665F; --rule:#D5D9D2;
+  --plum:#6A2E6F; --plum-tint:#F1E7F0; --on-plum:#FFFFFF;
+  --keep:#3F6B4E; --road:#C08A2E; --fixed:#7C8B95; --save:#B5546B; --fee:#9A8FB0;
+  --warn-bg:#FBF3E4; --bad-bg:#F8E8EC;
+  --serif:"Young Serif", Georgia, "Times New Roman", serif;
+  --sans:"Figtree","Segoe UI",system-ui,sans-serif;
+  --r-sm:8px; --r-md:14px; --r-lg:22px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#161A17; --paper:#1E2320; --ink:#E9ECE6; --soft:#A2ABA3; --rule:#323A34;
+  --plum:#D19BD3; --plum-tint:#33243A; --on-plum:#1B1420;
+  --keep:#7DBA8F; --road:#E0AE52; --fixed:#9AABB6; --save:#E28A9E; --fee:#B9AED3;
+  --warn-bg:#2C2617; --bad-bg:#37222A; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#161A17; --paper:#1E2320; --ink:#E9ECE6; --soft:#A2ABA3; --rule:#323A34;
+  --plum:#D19BD3; --plum-tint:#33243A; --on-plum:#1B1420;
+  --keep:#7DBA8F; --road:#E0AE52; --fixed:#9AABB6; --save:#E28A9E; --fee:#B9AED3;
+  --warn-bg:#2C2617; --bad-bg:#37222A; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,summary,label,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+p{margin:0}
+h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--plum);outline-offset:2px;border-radius:6px}
+input::placeholder{color:var(--soft);opacity:.55}
+
+.app{max-width:820px;margin:0 auto;padding-bottom:112px;padding-top:max(16px,env(safe-area-inset-top,0px));padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;min-width:0}
+.logo p{font-family:var(--serif);font-size:19px;line-height:1.1}
+.logo small{display:block;font-family:var(--sans);color:var(--soft);font-size:13px}
+.mark{position:relative;display:block;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#FBEFCF;flex:none}
+.mark img{position:absolute;width:170%;max-width:none;left:-35%;top:-16.6%;height:auto}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.reset{background:none;border:1px solid var(--rule);border-radius:99px;padding:8px 14px;font-size:13px;color:var(--soft);cursor:pointer;transition-property:background-color,color,border-color;transition-duration:150ms}
+.reset:hover{background:var(--paper);color:var(--ink)}
+.reset.sure{border-color:var(--save);color:var(--save)}
+.theme{display:inline-flex;border:1px solid var(--rule);border-radius:99px;padding:2px}
+.theme button{width:36px;height:32px;border:0;background:none;border-radius:99px;cursor:pointer;color:var(--soft);display:grid;place-items:center}
+.theme svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme button[aria-pressed="true"]{background:var(--paper);color:var(--plum)}
+
+.view{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}
+.view:not(.on){display:none}
+.view > *{min-width:0}
+.panel,.card{background:var(--paper);border-radius:var(--r-lg);padding:22px;display:grid;gap:16px;min-width:0}
+.card{padding:18px;gap:12px}
+.panel > h2{font-family:var(--serif);font-size:24px}
+.panel > .lead{color:var(--soft);font-size:15px;margin-top:-8px;text-wrap:pretty}
+.sec-title{font-family:var(--serif);font-size:20px;margin:6px 4px 0}
+.src{font-size:13px;color:var(--soft);text-wrap:pretty}
+.callout{border-left:3px solid var(--road);padding:4px 0 4px 14px;font-size:15px;color:var(--soft);text-wrap:pretty}
+.callout b{color:var(--ink)}
+
+/* campos */
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:10px;border-top:1px solid var(--rule)}
+.row:first-child{border-top:0}
+.row > span{font-size:15px;min-width:0}
+.row > span small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
+.row input.cost-name{width:0;border:0;background:transparent;font-size:16px;padding:0;min-width:0;flex:1}
+.row input.cost-name:focus{outline:none;box-shadow:inset 0 -2px 0 var(--plum)}
+.money{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--rule);border-radius:var(--r-sm);padding:0 10px;height:42px;background:var(--bg);flex:none}
+.money span{color:var(--soft);font-size:14px}
+.money input{border:0;background:transparent;width:70px;font-size:16px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;padding:0;outline:none;min-width:0}
+.money:focus-within{border-color:var(--plum)}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--rule);border-radius:99px;height:44px;background:var(--bg);flex:none}
+.stepper button{width:44px;height:44px;border:0;background:transparent;font-size:20px;line-height:1;cursor:pointer;border-radius:99px;color:var(--plum);transition-property:background-color,transform;transition-duration:120ms}
+.stepper button:hover{background:var(--plum-tint)}
+.stepper button:active{transform:scale(.94)}
+.stepper input{width:48px;border:0;background:transparent;text-align:center;font-weight:700;font-size:16px;padding:0;outline:none;font-variant-numeric:tabular-nums}
+.sel{width:100%;height:46px;border:1px solid var(--rule);border-radius:var(--r-sm);background:var(--bg);padding:0 12px;font-size:16px;color:var(--ink)}
+.sel:focus{outline:none;border-color:var(--plum)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fld{display:grid;gap:4px;font-size:13px;color:var(--soft);min-width:0;align-content:start}
+.fld > *{min-width:0}
+.fld small{font-size:12px;line-height:1.3;opacity:.9}
+.fld .money{width:100%}
+.fld .money input{flex:1;width:0}
+.fld.span2{grid-column:1/-1}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft);cursor:pointer;user-select:none}
+.switch input{width:20px;height:20px;accent-color:var(--plum);flex:none}
+input[type=range]{width:100%;accent-color:var(--plum);height:32px}
+.range-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.range-head b{font-family:var(--serif);font-weight:400;font-size:22px}
+.name{border:0;background:transparent;padding:0;font-weight:700;font-size:17px;width:100%;min-width:0}
+.name:focus{outline:none;box-shadow:inset 0 -2px 0 var(--plum)}
+.desc{border:0;background:transparent;padding:0;font-size:14px;color:var(--soft);width:100%;min-width:0;margin-top:-6px}
+.desc:focus{outline:none;box-shadow:inset 0 -2px 0 var(--plum)}
+.rm{border:0;background:none;color:var(--soft);font-size:13px;cursor:pointer;padding:6px 0;justify-self:start}
+.rm:hover{color:var(--save)}
+.rmx{width:36px;height:40px;margin-right:-8px;border:0;background:none;color:var(--soft);font-size:22px;line-height:1;cursor:pointer;border-radius:8px;flex:none}
+.rmx:hover{color:var(--save);background:var(--bg)}
+.add{justify-self:start;border:1px dashed var(--soft);background:transparent;border-radius:99px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
+.add:hover{border-style:solid}
+.btn{border:0;background:var(--plum);color:var(--on-plum);border-radius:99px;padding:11px 18px;font-weight:600;font-size:15px;cursor:pointer;justify-self:start;transition:opacity 150ms}
+.btn:hover{opacity:.88}
+.btn.sm{padding:8px 14px;font-size:14px}
+.btn.ghost{background:transparent;color:var(--plum);border:1.5px solid var(--plum)}
+.chips-add{display:flex;gap:8px;flex-wrap:wrap}
+.chips-add button{border:1px solid var(--rule);background:transparent;border-radius:99px;padding:8px 13px;font-size:14px;cursor:pointer;color:var(--soft)}
+.chips-add button:hover{border-color:var(--plum);color:var(--plum)}
+.pill{border:1px solid var(--rule);background:transparent;border-radius:99px;padding:8px 14px;font-size:14px;cursor:pointer;transition-property:background-color,border-color,color;transition-duration:150ms}
+.pill[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.start{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.start > span{font-size:14px;color:var(--soft);margin-right:4px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.choice label{display:grid;gap:2px;border:1.5px solid var(--rule);border-radius:var(--r-md);padding:12px;cursor:pointer;height:100%;transition-property:border-color,background-color;transition-duration:150ms}
+.choice label b{font-size:15px}
+.choice label span{font-size:13px;color:var(--soft);line-height:1.3}
+.choice input:checked + label{border-color:var(--plum);background:var(--plum-tint)}
+.choice input:focus-visible + label{outline:2px solid var(--plum);outline-offset:2px}
+
+/* guia de uso */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:var(--r-md);background:var(--bg)}
+.step .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--paper);color:var(--plum);border:1.5px solid var(--plum)}
+.step.done .n{background:var(--keep);border-color:var(--keep);color:var(--on-plum)}
+.step b{display:block;font-size:15px}
+.step span.d{font-size:13px;color:var(--soft);line-height:1.35;display:block}
+
+/* hora e cartoes */
+.hora{display:grid;gap:6px}
+.hora .big{font-family:var(--serif);font-size:clamp(34px,10vw,46px);line-height:1.1;color:var(--plum)}
+.hora .big small{font-family:var(--sans);font-size:15px;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
+.price-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.price-row h3{font-size:17px;font-weight:700;font-family:var(--sans)}
+.price-row h3 small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.price-big{font-family:var(--serif);font-size:32px;color:var(--plum);white-space:nowrap}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px}
+.bar i{display:block;height:100%;min-width:3px}
+.chips{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft)}
+.chips i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.msg{font-size:14px;padding:10px 12px;border-radius:var(--r-sm);background:var(--bg);color:var(--soft);text-wrap:pretty}
+.msg.ok{background:var(--plum-tint);color:var(--ink)}
+.msg.warn{background:var(--warn-bg);color:var(--ink)}
+.msg.bad{background:var(--bad-bg);color:var(--ink)}
+.empty{display:grid;gap:12px;justify-items:start}
+.empty p{color:var(--soft);font-size:15px}
+.menu{display:grid}
+.menu .line{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:8px;padding-block:9px}
+.menu .line i{border-bottom:1.5px dotted var(--rule);transform:translateY(-4px)}
+.menu .line b{font-family:var(--serif);font-weight:400;font-size:19px;font-variant-numeric:tabular-nums}
+.menu .line small{color:var(--soft)}
+.zones{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.zone{border:1.5px solid var(--rule);border-radius:var(--r-md);padding:12px;display:grid;gap:2px;transition-property:border-color,background-color;transition-duration:200ms}
+.zone b{font-size:15px}
+.zone span{font-size:13px;color:var(--soft)}
+.zone em{font-style:normal;font-family:var(--serif);font-size:19px}
+.zone.hit{border-color:var(--plum);background:var(--plum-tint)}
+
+/* resultados */
+.headline{font-family:var(--serif);font-size:clamp(26px,7vw,34px);line-height:1.15;letter-spacing:-.01em}
+.headline b{font-weight:400;color:var(--plum)}
+.goal{display:grid;gap:8px}
+.goal p{font-size:15px;color:var(--soft)}
+.goal p strong{color:var(--ink);font-weight:600}
+.track{height:6px;border-radius:99px;background:var(--rule);overflow:hidden}
+.track i{display:block;height:100%;background:var(--keep);border-radius:99px;transition:width 400ms cubic-bezier(.2,.8,.2,1)}
+.split h2{font-family:var(--serif);font-size:20px;margin-bottom:12px}
+.splitbar{display:flex;height:44px;border-radius:var(--r-sm);overflow:hidden;gap:2px}
+.splitbar i{display:block;height:100%;min-width:3px;transition:flex-grow 400ms cubic-bezier(.2,.8,.2,1)}
+.legend{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:2px}
+.legend li{display:grid;grid-template-columns:12px 1fr auto auto;align-items:center;gap:10px;padding-block:7px;border-bottom:1px solid var(--rule);font-size:15px}
+.legend li:last-child{border-bottom:0}
+.legend .dot{width:12px;height:12px;border-radius:3px}
+.legend .pct{color:var(--soft);font-size:14px;min-width:44px;text-align:right}
+.legend .val{font-weight:600;min-width:84px;text-align:right}
+.legend li.tier{grid-template-columns:12px 1fr auto}
+.legend li.tier small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
+.legend li.me{font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fact{display:grid;gap:2px}
+.fact b{font-family:var(--serif);font-weight:400;font-size:24px}
+.fact span{font-size:13px;color:var(--soft);line-height:1.3}
+.tip{background:var(--warn-bg);border-radius:var(--r-md);padding:16px 18px;display:grid;gap:4px}
+.tip h3{font-size:16px;font-weight:700;font-family:var(--sans)}
+.tip p{font-size:15px;color:var(--soft);text-wrap:pretty}
+.tip.good{background:var(--plum-tint)}
+.tip.bad{background:var(--bad-bg)}
+.sdet summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-family:var(--serif);font-size:20px}
+.sdet summary::-webkit-details-marker{display:none}
+.sdet summary::after{content:"+";font-family:var(--sans);font-size:26px;line-height:1;color:var(--plum)}
+.sdet[open] summary::after{content:"\2212"}
+
+/* navegacao */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(4px, env(safe-area-inset-left,0px));padding-right:max(4px, env(safe-area-inset-right,0px))}
+.tabs button{border:0;background:none;display:grid;justify-items:center;gap:3px;padding:10px 2px 9px;font-size:12px;font-weight:600;color:var(--soft);cursor:pointer}
+.tabs .ic{position:relative;display:grid}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs .ic b{position:absolute;top:-6px;right:-11px;min-width:16px;height:16px;border-radius:99px;background:var(--plum);color:var(--on-plum);font-size:10px;line-height:16px;text-align:center;padding:0 4px}
+.tabs button[aria-selected="true"]{color:var(--plum)}
+@media (min-width:760px){
+  .app{padding-block:32px 48px}
+  .tabs{position:static;grid-template-columns:repeat(5,auto);justify-content:start;gap:6px;background:transparent;border:0;padding:0;margin-bottom:16px}
+  .tabs button{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:99px;font-size:15px;color:var(--soft)}
+  .tabs button[aria-selected="true"]{background:var(--paper);color:var(--ink)}
+  .tabs svg{width:18px;height:18px}
+  .tabs .ic b{position:static;display:inline-block}
+}
+@media (max-width:420px){ .choices{grid-template-columns:1fr} .facts b{font-size:21px} .zones{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
+</style></head>
+<body>
+<div class="app">
+  <header class="brand">
+    <div class="logo">
+      <span class="mark"><img src="icons/logo-240.webp" alt="Modesto Pet Care" width="240" height="240"></span>
+      <p>Modesto Pet Care<small>Gestor de preços e custos</small></p>
+    </div>
+    <div class="ctl">
+      <div class="theme" role="group" aria-label="Aparência">
+        <button type="button" data-t="light" aria-label="Modo claro"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+        <button type="button" data-t="auto" aria-label="Seguir o aparelho"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+        <button type="button" data-t="dark" aria-label="Modo escuro"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      </div>
+      <button class="reset" type="button" id="reset">Começar do zero</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Seções">
+    <button role="tab" type="button" data-v="custos" aria-selected="true"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6M6 14l3-7h4l2 4h3"/></svg><b>1</b></span>Custos</button>
+    <button role="tab" type="button" data-v="servicos" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><b>2</b></span>Serviços</button>
+    <button role="tab" type="button" data-v="cobrar" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><b>3</b></span>Cobrar</button>
+    <button role="tab" type="button" data-v="orcamento" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg><b>4</b></span>Orçamento</button>
+    <button role="tab" type="button" data-v="resumo" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg><b>5</b></span>Meu mês</button>
+  </nav>
+
+  <main>
+  <!-- 1 CUSTOS -->
+  <section class="view on" id="v-custos" aria-label="Custos">
+    <div class="panel">
+      <h2>Comece por aqui</h2>
+      <p class="lead">Preencha na ordem dos números das abas. Cada etapa fica marcada quando estiver pronta.</p>
+      <ol class="steps" id="steps"></ol>
+    </div>
+    <div class="panel">
+      <h2>Quanto você quer ganhar</h2>
+      <p class="lead">Quanto quer tirar limpo, depois de pagar todos os custos. Preencha o valor do mês ou da semana: um calcula o outro.</p>
+      <div>
+        <div class="row"><span>Por mês<small>limpo, depois de todos os custos</small></span><div class="money"><span>R$</span><input id="cPay" inputmode="decimal" aria-label="Ganho desejado por mês" style="width:92px"></div></div>
+        <div class="row"><span>Por semana<small>o mesmo valor, em semanas</small></span><div class="money"><span>R$</span><input id="cPayW" inputmode="decimal" aria-label="Ganho desejado por semana" style="width:92px"></div></div>
+        <div class="row"><span>Horas de trabalho por semana<small>contando o trânsito. Ex.: 6 h por dia, 5 dias = 30 h</small></span><div class="money"><input id="cHrsW" inputmode="decimal" aria-label="Horas de trabalho por semana"><span>h</span></div></div>
+      </div>
+      <p class="callout" id="payTxt"></p>
+    </div>
+    <div class="panel">
+      <h2>Como você chega aos clientes</h2>
+      <div class="choices" role="radiogroup" aria-label="Veículo">
+        <div class="choice"><input type="radio" name="veic" id="vMoto" value="moto"><label for="vMoto"><b>Moto</b><span>Gasta menos</span></label></div>
+        <div class="choice"><input type="radio" name="veic" id="vProp" value="proprio"><label for="vProp"><b>Carro próprio</b><span>Gasta mais por km</span></label></div>
+        <div class="choice"><input type="radio" name="veic" id="vAlug" value="alugado"><label for="vAlug"><b>Carro alugado</b><span>Paga a diária</span></label></div>
+      </div>
+      <div>
+        <div class="row"><span>Gasolina<small>preço do litro</small></span><div class="money"><span>R$</span><input id="gas" inputmode="decimal" aria-label="Preço da gasolina"></div></div>
+        <div class="row"><span>Consumo<small>quilômetros por litro</small></span><div class="money"><input id="kml" inputmode="decimal" aria-label="Consumo em km por litro"><span>km/L</span></div></div>
+        <div class="row"><span>Manutenção e desgaste<small>óleo, pneus, revisão, peças e o que não se vê, por km</small></span><div class="money"><span>R$</span><input id="manut" inputmode="decimal" aria-label="Manutenção por km"></div></div>
+        <div class="row" id="rowDias"><span>Dias de carro alugado no mês</span><div class="stepper"><button type="button" data-step="-1" aria-label="Menos um dia">−</button><input id="dias" inputmode="numeric" aria-label="Dias de carro alugado"><button type="button" data-step="1" aria-label="Mais um dia">+</button></div></div>
+        <div class="row" id="rowDiaria"><span>Diária do carro</span><div class="money"><span>R$</span><input id="diaria" inputmode="decimal" aria-label="Diária do carro"></div></div>
+      </div>
+      <p class="callout" id="roadTxt"></p>
+    </div>
+    <div class="panel">
+      <h2>Contas fixas do mês</h2>
+      <p class="lead">Tudo que você paga todo mês, trabalhando muito ou pouco. Toque nos atalhos ou adicione a sua.</p>
+      <div id="fixos"></div>
+      <div class="chips-add" id="fixSug"></div>
+      <button class="add" type="button" id="addFix">Adicionar outra conta</button>
+      <p class="callout" id="fixTxt"></p>
+    </div>
+    <div class="panel">
+      <h2>Reserva e taxas</h2>
+      <div>
+        <div class="range-head"><span>Guardar para férias, doença e conserto</span><b class="num" id="resTxt">0%</b></div>
+        <input type="range" id="res" min="0" max="25" step="1" aria-label="Reserva em porcentagem">
+        <p class="src">Sai do que o cliente paga, todo mês. Sem reserva, o mês em que a moto quebra vira prejuízo.</p>
+      </div>
+      <div class="row"><span>Taxa de cartão e Pix<small>média sobre tudo o que entra</small></span><div class="money"><input id="taxa" inputmode="decimal" aria-label="Taxa de cartão"><span>%</span></div></div>
+    </div>
+  </section>
+
+  <!-- 2 SERVICOS -->
+  <section class="view" id="v-servicos" aria-label="Serviços">
+    <div class="panel">
+      <h2>Seus serviços</h2>
+      <p class="lead">Cadastre cada coisa que você faz: quanto tempo leva, quanto você roda e o que gasta. O preço certo sai daí e dos seus custos.</p>
+      <div class="chips-add" id="svcSug" aria-label="Atalhos de serviços"></div>
+    </div>
+    <div id="svcList" style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px"></div>
+    <p class="msg" id="svcEmpty">Nenhum serviço ainda. Toque em um atalho acima ou em "Adicionar serviço".</p>
+    <button class="add" type="button" id="addSvc">Adicionar serviço</button>
+  </section>
+
+  <!-- 3 COBRAR -->
+  <section class="view" id="v-cobrar" aria-label="Quanto cobrar">
+    <div class="panel empty" id="cbSetup" hidden></div>
+    <div class="panel" id="cbHora" hidden>
+      <h2>Quanto cobrar em cada serviço</h2>
+      <div class="hora">
+        <span class="src">Sua hora de trabalho custa</span>
+        <div class="big num"><span id="horaV">R$ 0</span> <small>por hora</small></div>
+        <p class="src" id="horaTxt"></p>
+      </div>
+      <button class="btn" type="button" id="useAll">Usar todos os preços sugeridos</button>
+    </div>
+    <div id="cbBody" hidden style="display:grid;gap:16px">
+      <h2 class="sec-title">Serviços</h2>
+      <div class="cards" id="cards"></div>
+      <h2 class="sec-title" id="adHead">Adicionais</h2>
+      <div class="cards" id="cardsAd"></div>
+      <div class="panel">
+        <h2>Taxa por distância</h2>
+        <p class="lead">Quanto mais longe, mais tempo e combustível. Arraste para ver quanto cobrar a mais de um cliente distante.</p>
+        <div class="row"><span>Distância já inclusa no preço<small>da sua casa até o cliente</small></span><div class="money"><input id="incl" inputmode="decimal" aria-label="Distância inclusa em km"><span>km</span></div></div>
+        <div>
+          <div class="range-head"><span>Distância deste cliente</span><b class="num" id="kmTxt">10 km</b></div>
+          <input type="range" id="kmCli" min="1" max="40" step="1" value="10" aria-label="Distância até o cliente em km">
+        </div>
+        <div class="zones">
+          <div class="zone" id="z1"><b>Dentro da zona</b><span>até a distância inclusa</span><em>Incluso</em></div>
+          <div class="zone" id="z2"><b>Acima da zona</b><span>por km a mais, ida e volta</span><em id="zFee">R$ 0</em></div>
+        </div>
+        <p class="callout" id="distTxt"></p>
+      </div>
+      <div class="panel">
+        <h2>Tabela para o cliente</h2>
+        <p class="lead">Os preços que você cobra hoje, prontos para enviar. Para mudar, use o botão "Usar" nos cartões acima ou edite na aba Serviços.</p>
+        <div class="menu" id="menu"></div>
+        <button class="btn ghost" type="button" id="copyMenu">Copiar a tabela</button>
+        <p class="src" id="copyMsg" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 ORCAMENTO -->
+  <section class="view" id="v-orcamento" aria-label="Orçamento para um cliente">
+    <div class="panel">
+      <h2>Orçamento para um cliente</h2>
+      <p class="lead">Para um cliente específico: pernoites seguidos, uma viagem, visitas todo dia. Mostra o preço mínimo, o ideal e quanto sobra.</p>
+      <select class="sel" id="oSvc" aria-label="Tipo de atendimento"></select>
+      <div>
+        <div class="row"><span id="oL0">Quantas vezes</span><div class="money"><input id="oQty" inputmode="numeric" aria-label="Quantidade"><span id="oUn">vezes</span></div></div>
+        <div class="row"><span><span id="oL1">Comida e outros gastos</span><small>o que você gasta no local, se houver</small></span><div class="money"><span>R$</span><input id="oComida" inputmode="decimal" aria-label="Comida e outros gastos"></div></div>
+        <div class="row"><span><span id="oL2">Quanto vai cobrar</span><small id="oRef"></small></span><div class="money"><span>R$</span><input id="oPreco" inputmode="decimal" aria-label="Quanto vai cobrar"></div></div>
+        <div class="row"><span><span id="oL3">Quanto o hotel cobra</span><small>opcional, para comparar</small></span><div class="money"><span>R$</span><input id="oHotel" inputmode="decimal" aria-label="Quanto o hotel cobra"></div></div>
+      </div>
+    </div>
+    <div class="panel" id="oRes" aria-live="polite"></div>
+    <details class="panel sdet">
+      <summary>Mais opções</summary>
+      <div class="start" id="oDes" role="group" aria-label="Deslocamento">
+        <span>Deslocamento</span>
+        <button class="pill" type="button" data-d="volta" aria-pressed="false">Vai e volta todo dia</button>
+        <button class="pill" type="button" data-d="fica" aria-pressed="false">Fica no local</button>
+      </div>
+      <div>
+        <div class="row"><span>Horas de trabalho por vez<small>no pernoite, quantas horas contam</small></span><div class="money"><input id="oHoras" inputmode="decimal" aria-label="Horas de trabalho por vez"><span>h</span></div></div>
+        <div class="row"><span>Km de uma ida e volta<small>da sua casa até o cliente</small></span><div class="money"><input id="oKm" inputmode="decimal" aria-label="Km de uma ida e volta"><span>km</span></div></div>
+        <div class="row"><span>Trânsito de uma ida e volta<small>tempo no caminho</small></span><div class="money"><input id="oTr" inputmode="decimal" aria-label="Minutos de trânsito"><span>min</span></div></div>
+        <div class="row"><span>Outros gastos do período<small>pedágio, material, total</small></span><div class="money"><span>R$</span><input id="oOutros" inputmode="decimal" aria-label="Outros gastos do período"></div></div>
+        <div class="row"><span>Duração<small>para ver quanto sobra por mês</small></span><div class="money"><input id="oMes" inputmode="decimal" aria-label="Duração em meses"><span>meses</span></div></div>
+      </div>
+      <p class="src">Cada hora de trabalho entra pelo valor da aba Custos: suas contas fixas e o que você quer ganhar, divididos pelas horas do mês.</p>
+    </details>
+  </section>
+
+  <!-- 5 MEU MES -->
+  <section class="view" id="v-resumo" aria-label="Meu mês">
+    <div class="panel">
+      <h2>Monte o seu mês</h2>
+      <p class="lead">Diga quantas vezes, em média, você faz cada serviço no mês. É uma simulação: mude à vontade para ver quanto sobra.</p>
+      <div id="mesList"></div>
+      <div class="start" id="modePills" role="group" aria-label="Preços usados na simulação">
+        <span>Preços usados</span>
+        <button class="pill" type="button" data-m="sug" aria-pressed="true">Os sugeridos</button>
+        <button class="pill" type="button" data-m="hoje" aria-pressed="false">Os que cobro hoje</button>
+      </div>
+      <div class="empty" id="mesEmpty" hidden></div>
+    </div>
+    <div class="panel" id="rPanel">
+      <h1 class="headline" id="rHead"></h1>
+      <p class="src" id="rWeek"></p>
+      <div class="goal">
+        <div class="row" style="padding:0"><span>Quanto quero ganhar por mês</span><div class="money"><span>R$</span><input id="metaTop" inputmode="decimal" aria-label="Quanto quero ganhar por mês" style="width:92px"></div></div>
+        <div class="row" style="padding:0;border:0"><span>Quanto quero ganhar por semana</span><div class="money"><span>R$</span><input id="metaTopW" inputmode="decimal" aria-label="Quanto quero ganhar por semana" style="width:92px"></div></div>
+        <p id="goalTxt"></p>
+        <div class="track"><i id="goalBar"></i></div>
+      </div>
+      <div class="split">
+        <h2>De cada R$ 100 que entram</h2>
+        <div class="splitbar" id="rBar" aria-hidden="true"></div>
+        <ul class="legend" id="rLegend"></ul>
+      </div>
+      <div class="facts">
+        <div class="fact"><b class="num" id="fAt">0</b><span>atendimentos no mês</span></div>
+        <div class="fact"><b class="num" id="fH">0 h</b><span id="fHs">de trabalho, com trânsito</span></div>
+        <div class="fact"><b class="num" id="fPh">R$ 0</b><span>ganhos por hora</span></div>
+      </div>
+      <div class="tip" id="rTip"></div>
+    </div>
+  </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY='modesto-gestor-v5',OKEY='modesto-orc-v3',TKEY='modesto-tema';
+  var WEEKS=52/12;
+  var $=function(id){return document.getElementById(id);};
+  var brl=function(v){return 'R$ '+Math.round(v).toLocaleString('pt-BR');};
+  var brl2=function(v){return 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});};
+  var num=function(s){
+    s=String(s).trim();
+    if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');
+    else if(!/^\d+\.\d{1,2}$/.test(s))s=s.replace(/\./g,'');
+    var v=parseFloat(s);return isNaN(v)||v<0?0:v;
+  };
+  var fmt=function(v){return String(Math.round(v*100)/100).replace('.',',');};
+  var fz=function(v){return v>0?fmt(v):'';};
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var up5=function(v){return v<=0?0:Math.ceil(v/5-1e-9)*5;};
+  var FIXSUG=['Seguro da moto','IPVA e licenciamento (valor ÷ 12)','Celular e internet','Plano de saúde','Contador ou DAS do MEI','Anúncios e divulgação','Materiais e equipamentos','Imprevistos'];
+  var SVCSUG=[['Visita',false],['Pernoite',false],['Passeio',false],['Aplicação de medicamento',true],['Pet extra',true]];
+  var st,o;
+
+  function fresh(){return{svc:[],fix:[],veic:'moto',gas:0,kml:0,manut:0,diaria:0,dias:0,res:0,taxa:0,pay:0,hrsW:0,incl:0,km:10,mode:'sug'};}
+  function newSvc(n,ad){return {n:n,d:'',h:0,km:ad?0:0,tr:0,g:0,q:0,p:0,ad:!!ad};}
+  function restore(){
+    try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.svc)&&Array.isArray(s.fix)){var d=fresh();for(var k in d)if(s[k]===undefined)s[k]=d[k];return s;}}catch(e){}
+    return null;
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+
+  // ---------- contas
+  function calc(){
+    var pct=Math.min(0.9,Math.max(0,(st.res+st.taxa)/100));
+    var cpk=st.kml>0?st.gas/st.kml+st.manut:st.manut;
+    var alug=st.veic==='alugado'?st.diaria*st.dias:0;
+    var fixRows=st.fix.reduce(function(a,f){return a+(+f[1]||0);},0);
+    var fix=fixRows+alug,hrs=st.hrsW*WEEKS,has=hrs>0;
+    return {pct:pct,cpk:cpk,alug:alug,fixRows:fixRows,fix:fix,hrs:hrs,ready:st.pay>0&&has,
+      hora:has?(fix+st.pay)/hrs:0,fixH:has?fix/hrs:0,payH:has?st.pay/hrs:0};
+  }
+  function svcCalc(s,c){
+    var km=s.ad?0:s.km,tr=s.ad?0:s.tr,tempo=s.h+tr/60;
+    var parts={ela:tempo*c.payH,fixas:tempo*c.fixH,moto:km*c.cpk,gastos:s.g};
+    var base=parts.ela+parts.fixas+parts.moto+parts.gastos;
+    var price=base/(1-c.pct),sug=up5(price);
+    var ganhoH=tempo>0?(s.p*(1-c.pct)-parts.moto-parts.gastos-parts.fixas)/tempo:0;
+    return {km:km,tempo:tempo,parts:parts,base:base,price:price,sug:sug,ganhoH:ganhoH};
+  }
+  function priceUsed(s,k){return st.mode==='hoje'?s.p:k.sug;}
+  function totals(){
+    var c=calc(),fat=0,road=0,gas=0,hT=0,at=0;
+    st.svc.forEach(function(s){
+      var k=svcCalc(s,c),p=priceUsed(s,k);
+      fat+=p*s.q;road+=s.q*k.km*c.cpk;gas+=s.q*s.g;hT+=s.q*k.tempo;if(!s.ad)at+=s.q;
+    });
+    var resv=fat*c.pct;
+    return {c:c,fat:fat,road:road,gas:gas,hT:hT,at:at,resv:resv,luc:fat-road-gas-c.fix-resv};
+  }
+  function setup(){var c=calc();return {s1:c.ready,s2:st.svc.some(function(s){return s.h>0;})};}
+
+  // ---------- 1 CUSTOS: guia e textos
+  function renderGuide(){
+    var p=setup();
+    var steps=[
+      {t:'Custos',d:'Quanto você quer ganhar, suas horas de trabalho, o deslocamento e as contas fixas. É esta aba.',done:p.s1,v:'custos'},
+      {t:'Serviços',d:'Cadastre o que você faz: tempo, km e gastos de cada serviço.',done:p.s2,v:'servicos'},
+      {t:'Cobrar',d:'Veja o preço certo de cada serviço e a tabela para o cliente.',done:p.s1&&p.s2,v:'cobrar'},
+      {t:'Orçamento',d:'Calcule o preço para um cliente específico, como vários pernoites seguidos.',done:null,v:'orcamento'},
+      {t:'Meu mês',d:'Monte um mês médio e veja quanto sobra, como numa simulação.',done:null,v:'resumo'}
+    ];
+    $('steps').innerHTML=steps.map(function(s,i){
+      return '<li class="step'+(s.done?' done':'')+'"><span class="n">'+(s.done?'✓':(i+1))+'</span><span><b>'+s.t+'</b><span class="d">'+s.d+'</span></span>'+(s.v==='custos'?'<span></span>':'<button class="btn sm" type="button" data-go="'+s.v+'">Abrir</button>')+'</li>';
+    }).join('');
+  }
+  function renderCustos(){
+    var c=calc();
+    $('rowDias').hidden=$('rowDiaria').hidden=st.veic!=='alugado';
+    $('resTxt').textContent=st.res+'%';
+    $('payTxt').innerHTML=c.ready?'Isso dá <b>'+fmt(c.hrs)+' horas</b> de trabalho por mês. Cada hora sua vale <b>'+brl2(c.hora)+'</b>: '+brl2(c.payH)+' para você e '+brl2(c.fixH)+' para as contas fixas.':'Preencha quanto quer ganhar e as horas por semana para ver quanto vale a sua hora.';
+    $('roadTxt').innerHTML=c.cpk>0?'Cada km custa <b>'+brl2(c.cpk)+'</b>'+(st.kml>0?' ('+brl2(st.gas/st.kml)+' de combustível e '+brl2(st.manut)+' de desgaste)':'')+(c.alug?'. O aluguel de '+brl(c.alug)+' entra nas contas fixas.':'.'):'Preencha gasolina, consumo e desgaste para saber quanto custa cada km.';
+    $('fixTxt').innerHTML='Total das contas fixas: <b>'+brl(c.fix)+'</b> por mês'+(c.alug?', contando o aluguel do carro':'')+'.';
+    var set=function(id,v){var e=$(id);if(e&&e!==document.activeElement)e.value=fz(v);};
+    set('cPay',st.pay);set('metaTop',st.pay);set('cPayW',st.pay/WEEKS);set('metaTopW',st.pay/WEEKS);set('cHrsW',st.hrsW);
+  }
+
+  // ---------- 2 SERVICOS
+  function fld(label,key,pre,suf,hint,cls){
+    return '<label class="fld '+(cls||'')+'">'+label+'<span class="money">'+(pre?'<span>'+pre+'</span>':'')+'<input inputmode="decimal" placeholder="0" data-k="'+key+'" aria-label="'+label+'">'+(suf?'<span>'+suf+'</span>':'')+'</span>'+(hint?'<small>'+hint+'</small>':'')+'</label>';
+  }
+  function drawSvc(){
+    var box=$('svcList');box.innerHTML='';
+    st.svc.forEach(function(s,i){
+      var it=document.createElement('div');it.className='card';
+      it.innerHTML='<input class="name" data-k="n" aria-label="Nome do serviço" placeholder="Nome do serviço"><input class="desc" data-k="d" aria-label="Detalhes do serviço" placeholder="Detalhes, como o horário (opcional)">'+
+        '<span class="src sug"></span>'+
+        '<label class="switch"><input type="checkbox" class="ad"> É adicional: feito junto de outro atendimento, sem deslocamento</label>'+
+        '<div class="grid2">'+fld('Horas de trabalho','h','','h','tempo com o pet, sem o caminho')+fld('Gastos por vez','g','R$','','comida, material etc.')+
+        fld('Km ida e volta','km','','km','da sua casa até o cliente','noad')+fld('Trânsito','tr','','min','tempo de ida e volta','noad')+
+        fld('Preço que cobra hoje','p','R$','','opcional, para comparar','span2')+'</div>'+
+        '<button class="rm" type="button">Remover serviço</button>';
+      [].forEach.call(it.querySelectorAll('[data-k]'),function(inp){
+        var k=inp.dataset.k;inp.value=(k==='n'||k==='d')?s[k]:fz(s[k]);
+        inp.oninput=function(){s[k]=(k==='n'||k==='d')?inp.value:num(inp.value);update();};
+      });
+      var ad=it.querySelector('.ad');ad.checked=s.ad;
+      var noad=function(){[].forEach.call(it.querySelectorAll('.noad'),function(e){e.hidden=s.ad;});};noad();
+      ad.onchange=function(){s.ad=ad.checked;noad();update();};
+      it.querySelector('.rm').onclick=function(){st.svc.splice(i,1);drawSvc();drawMes();update();};
+      box.appendChild(it);
+    });
+    $('svcEmpty').hidden=st.svc.length>0;
+    var have=st.svc.map(function(s){return s.n;});
+    $('svcSug').innerHTML=SVCSUG.filter(function(x){return have.indexOf(x[0])<0;}).map(function(x,i){return '<button type="button" data-ss="'+SVCSUG.indexOf(x)+'">+ '+esc(x[0])+(x[1]?' (adicional)':'')+'</button>';}).join('');
+  }
+  function refreshSvcSug(){
+    var c=calc(),kids=$('svcList').children;
+    st.svc.forEach(function(s,i){var e=kids[i]&&kids[i].querySelector('.sug');if(e)e.textContent=c.ready?'Preço sugerido: '+brl(svcCalc(s,c).sug):'Preencha a aba Custos para ver o preço sugerido';});
+  }
+  function addSvc(n,ad){
+    st.svc.push(newSvc(n,ad));drawSvc();drawMes();update();
+    var l=$('svcList').lastChild,e=l.querySelector('.name');e.focus();if(n==='Novo serviço')e.select();
+    l.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+
+  // ---------- 3 COBRAR
+  function renderCobrar(){
+    var c=calc(),p=setup();
+    var miss='';
+    if(!p.s1)miss+='<p>• Em <b>Custos</b>: quanto você quer ganhar e as horas de trabalho por semana.</p>';
+    if(!p.s2)miss+='<p>• Em <b>Serviços</b>: cadastre pelo menos um serviço, com as horas de trabalho.</p>';
+    var setupBox=$('cbSetup');
+    setupBox.hidden=!miss;
+    if(miss)setupBox.innerHTML='<h2>Falta pouco para ver os preços</h2><p>Preencha primeiro:</p>'+miss+'<div class="start">'+(!p.s1?'<button class="btn" type="button" data-go="custos">Abrir Custos</button>':'')+(!p.s2?'<button class="btn'+(!p.s1?' ghost':'')+'" type="button" data-go="servicos">Abrir Serviços</button>':'')+'</div>';
+    var show=p.s1&&p.s2;
+    $('cbHora').hidden=!show;$('cbBody').hidden=!show;
+    if(!show)return;
+    $('horaV').textContent=brl2(c.hora);
+    $('horaTxt').innerHTML='Soma das contas fixas ('+brl(c.fix)+') com o que você quer ganhar ('+brl(st.pay)+'), dividida pelas <b>'+fmt(c.hrs)+' horas</b> de trabalho no mês. Mude tudo isso na aba <b>Custos</b>.';
+    var a='',b='';
+    st.svc.forEach(function(s,i){var h=cardHtml(s,i,svcCalc(s,c),c);if(s.ad)b+=h;else a+=h;});
+    $('cards').innerHTML=a;$('cards').hidden=!a;
+    $('cardsAd').innerHTML=b;$('adHead').hidden=!b;$('cardsAd').hidden=!b;
+    var lines=st.svc.filter(function(s){return s.p>0;});
+    $('menu').innerHTML=lines.map(function(s){return '<div class="line"><span>'+(s.ad?'+ ':'')+esc(s.n||'Serviço')+(s.d?' <small>· '+esc(s.d)+'</small>':'')+'</span><i></i><b>'+brl(s.p)+'</b></div>';}).join('')||'<p class="src">Ainda não há preços. Use o botão "Usar" em cada cartão ou preencha na aba Serviços.</p>';
+    $('copyMenu').hidden=!lines.length;
+    var k=st.km,incl=st.incl;
+    var fee=Math.ceil((c.cpk+c.hora/30)/(1-c.pct)*10-1e-9)/10;
+    var extra=2*Math.max(0,k-incl),tot=extra*fee;
+    $('kmTxt').textContent=k+' km';
+    $('z1').classList.toggle('hit',k<=incl);$('z2').classList.toggle('hit',k>incl);
+    $('zFee').textContent='+ '+brl2(fee);
+    $('distTxt').innerHTML=k<=incl?'Dentro da zona inclusa: o custo da ida já está no preço do atendimento.':
+      'Ida e volta somam <b>'+fmt(extra)+' km</b> a mais. Cobre <b>'+brl2(tot)+'</b> deste cliente ('+brl2(fee)+' por km), mais pedágio se houver. O valor cobre combustível, desgaste e o seu tempo no caminho.';
+  }
+  function cardHtml(s,i,k,c){
+    var pctV=k.sug*c.pct,rest=k.sug-pctV,tot=k.base||1;
+    var seg=[['Você',k.parts.ela,'keep'],['Contas fixas',k.parts.fixas,'fixed'],['Deslocamento',k.parts.moto,'road'],['Gastos',k.parts.gastos,'fee']].map(function(x){return [x[0],x[1]/tot*rest,x[2]];});
+    seg.push(['Reserva e taxas',pctV,'save']);
+    var show=seg.filter(function(x){return x[1]>0.004;});
+    var bar=show.map(function(x){return '<i style="flex-grow:'+x[1]+';background:var(--'+x[2]+')"></i>';}).join('');
+    var chips=show.map(function(x){return '<span><i style="background:var(--'+x[2]+')"></i>'+x[0]+' '+brl(x[1])+'</span>';}).join('');
+    var msg,cls='';
+    if(k.tempo<=0&&s.g<=0){msg='Informe as horas de trabalho deste serviço na aba Serviços.';}
+    else if(s.p<=0){msg='Preencha o preço que cobra hoje (aba Serviços) para comparar.';}
+    else if(k.ganhoH>=c.payH-0.005){msg='Hoje cobra '+brl(s.p)+': você ganha '+brl(k.ganhoH)+' por hora, o que paga o que você quer.';cls='ok';}
+    else if(k.ganhoH>=0){msg='Hoje cobra '+brl(s.p)+': você ganha só '+brl(k.ganhoH)+' por hora. O ideal é '+brl(c.payH)+'.';cls='warn';}
+    else{msg='Hoje cobra '+brl(s.p)+': não cobre os custos, você perde dinheiro.';cls='bad';}
+    var btn=k.sug>0&&s.p!==k.sug?'<button class="btn" type="button" data-use="'+i+'">Usar '+brl(k.sug)+'</button>':'';
+    return '<div class="card"><div class="price-row"><h3>'+esc(s.n||'Serviço')+(s.d?'<small>'+esc(s.d)+'</small>':'')+'</h3><span class="price-big num">'+brl(k.sug)+'</span></div>'+
+      '<div class="bar" aria-hidden="true">'+bar+'</div><div class="chips">'+chips+'</div>'+
+      '<p class="msg '+cls+'">'+msg+'</p>'+btn+'</div>';
+  }
+
+  // ---------- 5 MEU MES
+  function drawMes(){
+    var box=$('mesList');box.innerHTML='';
+    st.svc.forEach(function(s){
+      var r=document.createElement('div');r.className='row';
+      r.innerHTML='<span><span class="mn"></span><small class="mp"></small></span><div class="stepper"><button type="button" aria-label="Menos uma vez">−</button><input inputmode="numeric" placeholder="0" aria-label="Vezes no mês"><button type="button" aria-label="Mais uma vez">+</button></div>';
+      var inp=r.querySelector('input'),b=r.querySelectorAll('button');
+      inp.value=s.q>0?String(s.q):'';
+      inp.oninput=function(){s.q=Math.floor(num(inp.value));update();};
+      b[0].onclick=function(){s.q=Math.max(0,s.q-1);inp.value=s.q>0?String(s.q):'';update();};
+      b[1].onclick=function(){s.q=s.q+1;inp.value=String(s.q);update();};
+      box.appendChild(r);
+    });
+  }
+  function refreshMes(){
+    var c=calc(),kids=$('mesList').children;
+    st.svc.forEach(function(s,i){
+      var r=kids[i];if(!r)return;
+      var k=svcCalc(s,c),p=priceUsed(s,k);
+      r.querySelector('.mn').textContent=(s.n||'Serviço')+(s.ad?' (adicional)':'');
+      r.querySelector('.mp').textContent=p>0?brl(p)+' por vez, por mês':(st.mode==='hoje'?'Sem preço hoje: preencha em Serviços':'Preencha a aba Custos');
+    });
+    [].forEach.call(document.querySelectorAll('#modePills .pill'),function(b){b.setAttribute('aria-pressed',String(b.dataset.m===st.mode));});
+  }
+  function renderResumo(){
+    var p=setup(),me=$('mesEmpty'),rp=$('rPanel');
+    var noSvc=!st.svc.length;
+    me.hidden=!(noSvc||!p.s1);
+    $('mesList').hidden=noSvc;$('modePills').hidden=noSvc;
+    if(noSvc){me.innerHTML='<p>Cadastre seus serviços para montar o mês.</p><button class="btn" type="button" data-go="servicos">Abrir Serviços</button>';rp.hidden=true;return;}
+    if(!p.s1){me.innerHTML='<p>Preencha em Custos quanto você quer ganhar e as horas por semana para o app calcular o preço de cada serviço.</p><button class="btn" type="button" data-go="custos">Abrir Custos</button>';}
+    rp.hidden=false;
+    var t=totals(),c=t.c,luc=t.luc,gap=st.pay-luc,tot=t.fat||1;
+    $('rHead').innerHTML=t.fat<=0?'Diga quantas vezes você faz cada serviço.':luc>=0?'Neste mês sobram <b class="num">'+brl(luc)+'</b> para você.':'Neste mês você fica com <b class="num">'+brl(luc)+'</b>: os custos passam do que entra.';
+    $('rWeek').textContent=t.fat>0?'Isso dá cerca de '+brl(luc/WEEKS)+' por semana.':'';
+    if(st.pay<=0)$('goalTxt').innerHTML='Digite acima quanto você quer ganhar.';
+    else if(t.fat<=0)$('goalTxt').innerHTML='Faltam <strong>'+brl(st.pay)+'</strong> para o que você quer ganhar por mês.';
+    else if(gap>0){
+      var s0=st.svc.filter(function(s){return !s.ad&&s.q>0;})[0],k0=s0?svcCalc(s0,c):null,net=k0?priceUsed(s0,k0)*(1-c.pct)-k0.parts.moto-k0.parts.gastos:0;
+      var n=net>0?Math.ceil(gap/net):0;
+      $('goalTxt').innerHTML='Faltam <strong>'+brl(gap)+'</strong> por mês ('+brl(gap/WEEKS)+' por semana)'+(n?', o mesmo que cerca de <strong>'+n+' atendimentos</strong> a mais.':'.');
+    }else $('goalTxt').innerHTML='Você alcança o que quer ganhar, com <strong>'+brl(-gap)+'</strong> de folga.';
+    $('goalBar').style.width=Math.max(0,Math.min(100,st.pay?luc/st.pay*100:0))+'%';
+    var parts=[['Fica com você',Math.max(0,luc),'keep'],['Deslocamento',t.road,'road'],['Gastos nos atendimentos',t.gas,'fee'],['Contas fixas',c.fix,'fixed'],['Reserva e taxas',t.resv,'save']];
+    $('rBar').innerHTML=parts.map(function(q){return '<i style="flex-grow:'+Math.max(q[1],0.0001)+';background:var(--'+q[2]+')"></i>';}).join('');
+    var lg=parts.filter(function(q,i){return i===0||i===3?true:q[1]>0;}).map(function(q){return '<li><span class="dot" style="background:var(--'+q[2]+')"></span><span>'+q[0]+'</span><span class="pct num">'+Math.round(q[1]/tot*100)+'%</span><span class="val num">'+brl(q[1])+'</span></li>';}).join('')+
+      '<li><span></span><span><b>Total que entra</b></span><span></span><span class="val num">'+brl(t.fat)+'</span></li>';
+    if(luc<0)lg='<li><span class="dot" style="background:var(--save)"></span><span>Prejuízo no mês</span><span></span><span class="val num">'+brl(luc)+'</span></li>'+lg;
+    $('rLegend').innerHTML=lg;
+    $('fAt').textContent=t.at;
+    $('fH').textContent=Math.round(t.hT)+' h';$('fHs').textContent='de '+fmt(c.hrs)+' h planejadas, com trânsito';
+    $('fPh').textContent=t.hT>0?brl(luc/t.hT):'R$ 0';
+    var tip=$('rTip');tip.className='tip';
+    if(t.fat<=0){tip.hidden=true;}
+    else{
+      tip.hidden=false;
+      if(st.veic==='alugado'&&c.alug>0){tip.innerHTML='<h3>O carro alugado leva '+Math.round(c.alug/tot*100)+'% do que entra</h3><p>São '+brl(c.alug)+' no mês. Como rotina, vale mais consertar a moto ou trocar de moto.</p>';}
+      else if(c.hrs>0&&t.hT>c.hrs*1.1){tip.className='tip bad';tip.innerHTML='<h3>Mais horas do que você planejou</h3><p>São '+Math.round(t.hT)+' h contra '+fmt(c.hrs)+' h. Antes de aceitar mais clientes, suba os preços.</p>';}
+      else if(gap>0){tip.innerHTML='<h3>Como chegar lá</h3><p>'+(st.mode==='hoje'?'Compare com os preços sugeridos: eles já incluem todos os custos e o que você quer ganhar. ':'Se ainda faltar, são mais atendimentos ou menos custos. ')+'</p>';}
+      else{tip.className='tip good';tip.innerHTML='<h3>Mês saudável</h3><p>O que você quer ganhar fecha com folga. Confira se as horas cabem na rotina que você quer ter.</p>';}
+    }
+  }
+
+  // ---------- fixos e custos (formularios)
+  function drawFix(){
+    var box=$('fixos');box.innerHTML='';
+    st.fix.forEach(function(f,idx){
+      var row=document.createElement('div');row.className='row';
+      var nm=document.createElement('input');nm.className='cost-name';nm.value=f[0];nm.placeholder='Nome da conta';nm.setAttribute('aria-label','Nome da conta');nm.oninput=function(){f[0]=nm.value;save();};
+      var right=document.createElement('div');right.style.cssText='display:flex;align-items:center;gap:4px;flex:none';
+      var m=document.createElement('div');m.className='money';m.innerHTML='<span>R$</span><input inputmode="decimal" placeholder="0" aria-label="Valor da conta">';
+      var i=m.querySelector('input');i.value=fz(f[1]);i.oninput=function(){f[1]=num(i.value);update();};
+      var rm=document.createElement('button');rm.className='rmx';rm.type='button';rm.textContent='×';rm.setAttribute('aria-label','Remover conta');rm.onclick=function(){st.fix.splice(idx,1);drawFix();update();};
+      right.appendChild(m);right.appendChild(rm);row.appendChild(nm);row.appendChild(right);box.appendChild(row);
+    });
+    var have=st.fix.map(function(f){return f[0];});
+    $('fixSug').innerHTML=FIXSUG.filter(function(n){return have.indexOf(n)<0;}).map(function(n){return '<button type="button" data-fs="'+esc(n)+'">+ '+esc(n)+'</button>';}).join('');
+  }
+  function drawCosts(){
+    document.querySelector('input[name=veic][value='+st.veic+']').checked=true;
+    $('gas').value=fz(st.gas);$('kml').value=fz(st.kml);$('manut').value=fz(st.manut);
+    $('diaria').value=fz(st.diaria);$('dias').value=st.dias>0?String(st.dias):'';
+    $('res').value=st.res;$('taxa').value=fz(st.taxa);$('incl').value=fz(st.incl);$('kmCli').value=st.km;
+  }
+
+  // ---------- 4 ORCAMENTO
+  function oDefault(){
+    var i=-1;st.svc.forEach(function(s,k){if(i<0&&!s.ad)i=k;});
+    var s=st.svc[i]||{h:0,km:0,tr:0,g:0,p:0,n:''};
+    return {i:i,fica:/pernoite/i.test(s.n),qty:1,mes:1,preco:s.p,horas:s.h,km:s.km,tr:s.tr,comida:s.g,outros:0,hotel:0};
+  }
+  function oLoad(){var s=null;try{s=JSON.parse(localStorage.getItem(OKEY));}catch(e){}var d=oDefault();if(!s||typeof s.qty!=='number')return d;for(var k in d)if(s[k]===undefined)s[k]=d[k];return s;}
+  function oSave(){try{localStorage.setItem(OKEY,JSON.stringify(o));}catch(e){}}
+  var OF=[['oQty','qty'],['oMes','mes'],['oPreco','preco'],['oHoras','horas'],['oKm','km'],['oTr','tr'],['oComida','comida'],['oOutros','outros'],['oHotel','hotel']];
+  function oFill(){OF.forEach(function(p){$(p[0]).value=fz(o[p[1]]);});}
+  function oOpts(){
+    var h='';st.svc.forEach(function(s,k){if(!s.ad)h+='<option value="'+k+'">'+esc(s.n||'Serviço')+'</option>';});
+    h+='<option value="-1">Outra situação</option>';
+    $('oSvc').innerHTML=h;
+    if(o.i<0||o.i>=st.svc.length||st.svc[o.i].ad)o.i=-1;
+    $('oSvc').value=String(o.i);
+  }
+  function oUnit(q){
+    var n=o.i>=0&&st.svc[o.i]?st.svc[o.i].n:'';
+    var s=/pernoite/i.test(n)?['noite','noites']:/visita/i.test(n)?['visita','visitas']:['vez','vezes'];
+    return q===1?s[0]:s[1];
+  }
+  function oRes(){
+    var c=calc(),pct=c.pct,q=Math.max(0,o.qty),m=Math.max(0,o.mes),u=oUnit(1),us=oUnit(2);
+    $('oL0').textContent='Quantas '+us;$('oUn').textContent=us;
+    $('oL1').textContent='Comida e outros gastos por '+u;
+    $('oL2').textContent='Quanto vai cobrar por '+u;
+    $('oL3').textContent='Quanto o hotel cobra por '+u;
+    var tab=o.i>=0&&st.svc[o.i]?st.svc[o.i].p:0;
+    $('oRef').textContent=tab>0?'Na tabela: '+brl(tab)+(o.preco<tab?', desconto de '+Math.round((1-o.preco/tab)*100)+'%':''):'';
+    [].forEach.call(document.querySelectorAll('#oDes .pill'),function(b){b.setAttribute('aria-pressed',String((b.dataset.d==='fica')===!!o.fica));});
+    if(!c.ready){$('oRes').innerHTML='<h2>Preencha primeiro os Custos</h2><p class="src">Para calcular o orçamento, o app precisa saber quanto você quer ganhar e quantas horas trabalha por semana.</p><button class="btn" type="button" data-go="custos">Abrir Custos</button>';return;}
+    if(q<=0){$('oRes').innerHTML='<h1 class="headline" style="font-size:clamp(24px,6.4vw,32px)">Diga quantas '+us+' para ver a conta.</h1>';return;}
+    if(!(o.horas>0)){$('oRes').innerHTML='<h1 class="headline" style="font-size:clamp(24px,6.4vw,32px)">Informe as horas de trabalho por '+u+'.</h1><p class="src">Abra "Mais opções" abaixo e preencha as horas de cada '+u+'.</p>';return;}
+    var trips=o.fica?1:q;
+    var tempoT=q*o.horas+trips*o.tr/60;
+    var varC=trips*o.km*c.cpk+q*o.comida+o.outros;
+    var fixP=tempoT*c.fixH,payP=tempoT*c.payH,den=q*(1-pct);
+    var pMin=(varC+fixP)/den,pIdeal=(varC+fixP+payP)/den;
+    var rev=q*o.preco,net=rev*(1-pct)-varC-fixP;
+    var perU=net/q,perH=tempoT>0?net/tempoT:0;
+    var up=function(v){return brl(Math.ceil(v-1e-9));};
+    var bad=o.preco<pMin-0.005,mid=!bad&&net<payP-0.005;
+    var head=o.preco<=0?'Diga quanto vai cobrar por '+u+'.':bad?'A '+brl(o.preco)+' por '+u+', você perde <b>'+brl(-net)+'</b> no total.':'A '+brl(o.preco)+' por '+u+', sobram <b>'+brl(net)+'</b> no total.';
+    var lg='<li class="tier"><span class="dot" style="background:var(--save)"></span><span>Abaixo de '+up(pMin)+' você perde dinheiro<small>Não cobre combustível, comida, contas e taxas</small></span><span></span></li>'+
+      '<li class="tier"><span class="dot" style="background:var(--road)"></span><span>A partir de '+up(pIdeal)+' vale a pena<small>Paga também o que você quer ganhar: '+brl2(c.payH)+' por hora</small></span><span></span></li>'+
+      '<li class="tier me"><span class="dot" style="background:var(--plum)"></span><span>Seu preço</span><span class="val num">'+brl(o.preco)+'</span></li>';
+    if(o.hotel>0)lg+='<li class="tier"><span class="dot" style="background:var(--fixed)"></span><span>Hotel<small>'+(o.preco<=o.hotel?'O cliente economiza '+brl((o.hotel-o.preco)*q)+' no total':'Seu preço é '+brl(o.preco-o.hotel)+' maior por '+u+'. Mostre o que o hotel não dá: pets em casa e rotina mantida')+'</small></span><span class="val num">'+brl(o.hotel)+'</span></li>';
+    var sg=function(v,a,b){return v>=0?a:b;};
+    var facts='<div class="facts"><div class="fact"><b class="num">'+brl(Math.abs(net))+'</b><span>'+sg(net,'sobram no total','de prejuízo no total')+'</span></div><div class="fact"><b class="num">'+brl(Math.abs(perU))+'</b><span>'+sg(perU,'sobram','faltam')+' por '+u+'</span></div><div class="fact"><b class="num">'+brl(Math.abs(perH))+'</b><span>'+sg(perH,'ganhos','de prejuízo')+' por hora</span></div></div>';
+    var meta=m>1?'<p class="src">Em '+fmt(m)+' meses, dá '+brl(net/m)+' por mês'+(st.pay>0?', '+Math.round(net/m/st.pay*100)+'% do que você quer ganhar':'')+'.</p>':'';
+    var cls='tip',tt,tp;
+    if(o.preco<=0){cls='tip';tt='Quanto cobrar';tp='Para você ganhar o que quer, cobre '+up(pIdeal)+' por '+u+'. O mínimo para não perder dinheiro é '+up(pMin)+'.';}
+    else if(bad){cls='tip bad';tt='Prejuízo';tp='Para pelo menos empatar, cobre '+up(pMin)+' por '+u+'. O ideal é '+up(pIdeal)+'.';}
+    else if(mid){tt='Dá para melhorar';tp='Cobre os custos, mas rende '+brl(perH)+' por hora, abaixo dos '+brl(c.payH)+' que você quer. O ideal é '+up(pIdeal)+' por '+u+'.';}
+    else{cls='tip good';tt='Bom preço';tp='Cobre os custos e paga o que você quer, com '+brl(perH)+' por hora.';}
+    $('oRes').innerHTML='<h1 class="headline" style="font-size:clamp(24px,6.4vw,32px)">'+head+'</h1><div class="'+cls+'"><h3>'+tt+'</h3><p>'+tp+'</p></div><ul class="legend" style="margin:0">'+lg+'</ul>'+(o.preco>0?facts+meta:'');
+  }
+
+  // ---------- atualizar
+  function update(){
+    renderGuide();renderCustos();renderCobrar();renderResumo();refreshSvcSug();refreshMes();oOpts();oRes();save();
+  }
+  function drawAll(){drawSvc();drawFix();drawCosts();drawMes();oFill();update();}
+
+  // ---------- eventos
+  var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
+  var VIEWS=['custos','servicos','cobrar','orcamento','resumo'];
+  function go(v){
+    tabs.forEach(function(t){t.setAttribute('aria-selected',String(t.dataset.v===v));});
+    VIEWS.forEach(function(x){$('v-'+x).classList.toggle('on',x===v);});
+    window.scrollTo({top:0});
+  }
+  tabs.forEach(function(t){t.onclick=function(){go(t.dataset.v);};});
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-go]');if(b)go(b.dataset.go);});
+
+  [['gas','gas'],['kml','kml'],['manut','manut'],['diaria','diaria'],['taxa','taxa'],['cHrsW','hrsW'],['incl','incl']].forEach(function(p){$(p[0]).oninput=function(){st[p[1]]=num($(p[0]).value);update();};});
+  $('cPay').oninput=function(){st.pay=num(this.value);update();};
+  $('metaTop').oninput=function(){st.pay=num(this.value);update();};
+  $('cPayW').oninput=function(){st.pay=Math.round(num(this.value)*WEEKS*100)/100;update();};
+  $('metaTopW').oninput=function(){st.pay=Math.round(num(this.value)*WEEKS*100)/100;update();};
+  $('dias').oninput=function(){st.dias=Math.floor(num(this.value));update();};
+  $('res').oninput=function(){st.res=+$('res').value;update();};
+  $('kmCli').oninput=function(){st.km=+$('kmCli').value;renderCobrar();save();};
+  [].forEach.call(document.querySelectorAll('input[name=veic]'),function(r){r.onchange=function(){st.veic=r.value;update();};});
+  [].forEach.call(document.querySelectorAll('[data-step]'),function(b){b.onclick=function(){st.dias=Math.max(0,st.dias+(+b.dataset.step));$('dias').value=st.dias>0?String(st.dias):'';update();};});
+  $('addFix').onclick=function(){st.fix.push(['',0]);drawFix();update();var n=$('fixos').lastChild.querySelector('.cost-name');n.focus();};
+  $('fixSug').onclick=function(e){var b=e.target.closest('[data-fs]');if(!b)return;st.fix.push([b.dataset.fs,0]);drawFix();update();var i=$('fixos').lastChild.querySelector('.money input');i.focus();};
+  $('addSvc').onclick=function(){addSvc('Novo serviço',false);};
+  $('svcSug').onclick=function(e){var b=e.target.closest('[data-ss]');if(!b)return;var x=SVCSUG[+b.dataset.ss];addSvc(x[0],x[1]);};
+  $('v-cobrar').onclick=function(e){var b=e.target.closest('[data-use]');if(!b)return;var s=st.svc[+b.dataset.use];s.p=svcCalc(s,calc()).sug;drawSvc();update();};
+  $('useAll').onclick=function(){var c=calc();st.svc.forEach(function(s){var k=svcCalc(s,c);if(k.sug>0)s.p=k.sug;});drawSvc();update();};
+  [].forEach.call(document.querySelectorAll('#modePills .pill'),function(b){b.onclick=function(){st.mode=b.dataset.m;update();};});
+  $('copyMenu').onclick=function(){
+    var txt='Modesto Pet Care\n'+st.svc.filter(function(s){return s.p>0;}).map(function(s){return (s.ad?'+ ':'')+(s.n||'Serviço')+(s.d?' ('+s.d+')':'')+': '+brl(s.p);}).join('\n');
+    var ok=function(){$('copyMsg').textContent='Tabela copiada.';};
+    var no=function(){$('copyMsg').textContent='Não consegui copiar. Selecione a tabela acima e copie.';};
+    try{navigator.clipboard.writeText(txt).then(ok,no);}catch(e){no();}
+  };
+  var rt;
+  $('reset').onclick=function(){
+    var b=$('reset');
+    if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Apagar tudo?';clearTimeout(rt);rt=setTimeout(function(){b.classList.remove('sure');b.textContent='Começar do zero';},4000);return;}
+    clearTimeout(rt);b.classList.remove('sure');b.textContent='Começar do zero';
+    st=fresh();o=oDefault();drawAll();go('custos');
+  };
+  OF.forEach(function(p){$(p[0]).oninput=function(){o[p[1]]=num(this.value);oRes();oSave();};});
+  $('oSvc').onchange=function(){
+    o.i=+this.value;var s=st.svc[o.i];
+    if(s){o.preco=s.p;o.horas=s.h;o.km=s.km;o.tr=s.tr;o.comida=s.g;o.fica=/pernoite/i.test(s.n);}
+    oFill();oRes();oSave();
+  };
+  [].forEach.call(document.querySelectorAll('#oDes .pill'),function(b){b.onclick=function(){o.fica=b.dataset.d==='fica';oRes();oSave();};});
+
+  function theme(t){
+    if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);
+    [].forEach.call(document.querySelectorAll('.theme button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.t===t));});
+    try{localStorage.setItem(TKEY,t);}catch(e){}
+  }
+  [].forEach.call(document.querySelectorAll('.theme button'),function(b){b.onclick=function(){theme(b.dataset.t);};});
+  var t0='auto';try{t0=localStorage.getItem(TKEY)||'auto';}catch(e){}
+  theme(t0);
+
+  // campos numericos sem valor mostram 0 apagado
+  [].forEach.call(document.querySelectorAll('input[inputmode=decimal],input[inputmode=numeric]'),function(i){if(!i.placeholder)i.placeholder='0';});
+
+  st=restore()||fresh();o=oLoad();
+  drawAll();
+  var p0=setup();go(p0.s1&&p0.s2?'cobrar':'custos');
+  try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}
+})();
+</script>
+</body></html>
