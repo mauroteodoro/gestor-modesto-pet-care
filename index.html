@@ -304,6 +304,16 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
         <p class="src">Sai do que o cliente paga, todo mês. Sem reserva, o mês em que a moto quebra vira prejuízo.</p>
       </div>
       <div class="row"><span>Taxa de cartão e Pix<small>média sobre tudo o que entra</small></span><div class="money"><input id="taxa" inputmode="decimal" aria-label="Taxa de cartão"><span>%</span></div></div>
+      <div class="msg ok" style="display:grid;gap:8px"><span><b>Média recomendada: 15% de reserva e 1,5% de taxas.</b> Dá cerca de 16,5% de tudo o que entra.</span><button class="btn sm" type="button" id="useRes">Usar 15% e 1,5%</button></div>
+      <details class="sdet">
+        <summary>Como chegar nesses números</summary>
+        <div style="display:grid;gap:12px;margin-top:14px">
+          <div><b>Reserva: 15%</b><p class="src">Quem trabalha por conta própria não recebe férias, 13º nem dias de doença. Um mês de férias por ano são 8% da renda. Os outros 7% cobrem conserto de moto, dias sem trabalho e imprevistos. É uma regra prática: se você já tem uma boa reserva guardada, use de 10%. Se a moto é antiga ou a renda oscila muito, use até 20%.</p></div>
+          <div><b>Taxas: 1,5%</b><p class="src">Pix e dinheiro não têm taxa. Nas maquininhas, as taxas de plano inicial ficam em torno de 1,3% a 1,4% no débito e 3% a 3,5% no crédito à vista. Se a maior parte dos clientes paga por Pix, a média fica perto de 1%. Se muitos pagam no crédito, use de 2% a 3%.</p></div>
+          <div><b>Como o app usa isso</b><p class="src">O preço não é o custo mais 16,5%. O cliente paga um valor e a porcentagem sai dele. Por isso o app divide o custo por (1 − porcentagem).</p></div>
+          <div class="tip" id="resEx"></div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -522,6 +532,8 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
     $('manutRefTxt').innerHTML=st.veic==='moto'?'<b>Referência para moto 125 a 160 cc: cerca de R$ 0,18 por km.</b> Soma revisões de fábrica (de R$ 0,11 a R$ 0,14 por km nas tabelas das marcas) mais pneus, kit de relação e pastilhas (cerca de R$ 0,05 por km). Se a sua moto é mais velha ou grande, ou você roda em rua ruim, use um valor maior.':'<b>Carro:</b> some o que gasta por ano em revisão, pneus, óleo e freios e divida pelos km rodados no ano. Carro popular costuma custar bem mais por km que moto. O valor de R$ 0,18 é de moto e serve só como ponto de partida mínimo.';
     $('useManut').hidden=false;
     $('resTxt').textContent=st.res+'%';
+    var pp=(st.res+st.taxa)/100,ex=pp>0?pp:0.165,exLab=pp>0?'Com os seus '+fmt(Math.round(ex*1000)/10)+'%':'Com 16,5%',base=50,pr=base/(1-ex);
+    $('resEx').innerHTML='<h3>Exemplo</h3><p>Um atendimento custa <b>R$ 50</b> entre o seu tempo, as contas fixas, o km e os gastos. '+exLab+', o app não cobra '+brl2(base*(1+ex))+'. Ele cobra <b>'+brl2(pr)+'</b>. Dessa quantia, <b>'+brl2(pr*ex)+'</b> vão para reserva e taxas e sobram os R$ 50 para cobrir o resto. Se somasse a porcentagem direto no custo, você ficaria com <b>'+brl2(base*(1+ex)*(1-ex))+'</b>, menos que os R$ 50.</p>';
     $('payTxt').innerHTML=c.ready?'Isso dá <b>'+fmt(c.hrs)+' horas</b> de trabalho por mês. Cada hora sua vale <b>'+brl2(c.hora)+'</b>: '+brl2(c.payH)+' para você e '+brl2(c.fixH)+' para as contas fixas.':'Preencha quanto quer ganhar e as horas por semana para ver quanto vale a sua hora.';
     $('roadTxt').innerHTML=c.cpk>0?'Cada km custa <b>'+brl2(c.cpk)+'</b>'+(st.kml>0?' ('+brl2(st.gas/st.kml)+' de combustível e '+brl2(st.manut)+' de desgaste)':'')+(c.alug?'. O aluguel de '+brl(c.alug)+' entra nas contas fixas.':'.'):'Preencha gasolina, consumo e desgaste para saber quanto custa cada km.';
     $('fixTxt').innerHTML='Total das contas fixas: <b>'+brl(c.fix)+'</b> por mês'+(c.alug?', contando o aluguel do carro':'')+'.';
@@ -804,6 +816,7 @@ input[type=range]{width:100%;accent-color:var(--plum);height:32px}
   $('metaTop').oninput=function(){st.pay=num(this.value);update();};
   $('cPayW').oninput=function(){st.pay=Math.round(num(this.value)*WEEKS*100)/100;update();};
   $('metaTopW').oninput=function(){st.pay=Math.round(num(this.value)*WEEKS*100)/100;update();};
+  $('useRes').onclick=function(){st.res=15;st.taxa=1.5;$('res').value=15;$('taxa').value='1,5';update();};
   $('useManut').onclick=function(){st.manut=0.18;$('manut').value='0,18';update();};
   $('dias').oninput=function(){st.dias=Math.floor(num(this.value));update();};
   $('res').oninput=function(){st.res=+$('res').value;update();};
